@@ -1,0 +1,229 @@
+﻿<div class="page-wrapper">
+  <!-- Page Header -->
+  <div class="page-header">
+    <button class="back-btn" (click)="goBack()">&#8592; Back</button>
+    <div class="header-content">
+      <div class="header-text">
+        <h1 class="page-title">Protocol Deviations</h1>
+        <p class="page-subtitle">
+          {{ isRegulatoryOfficer ? 'View all protocol deviations across all sites' : 'Report deviations observed at your assigned sites' }}
+        </p>
+      </div>
+      <button class="btn-primary" *ngIf="!isRegulatoryOfficer" (click)="openModal()">+ Report Deviation</button>
+    </div>
+  </div>
+
+  <!-- Search + Filter Bar -->
+  <div class="filter-bar" *ngIf="!loading">
+    <div class="filter-search-wrap">
+      <span class="filter-search-icon"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+      <input class="filter-search" placeholder="Search by protocol, site or description…" [(ngModel)]="searchTerm" />
+    </div>
+    <select class="filter-select" [(ngModel)]="selectedSeverity">
+      <option value="">All Severities</option>
+      <option value="Minor">Minor</option>
+      <option value="Major">Major</option>
+      <option value="Critical">Critical</option>
+    </select>
+    <select class="filter-select" [(ngModel)]="selectedStatus">
+      <option value="">All Statuses</option>
+      <option value="Reported">Reported</option>
+      <option value="Under Review">Under Review</option>
+      <option value="Resolved">Resolved</option>
+    </select>
+    <button class="btn-clear" *ngIf="searchTerm || selectedSeverity || selectedStatus" (click)="clearSearch()">Clear</button>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-box" *ngIf="loading">
+    <div class="spinner"></div>
+    <p>Loading deviations...</p>
+  </div>
+
+  <!-- Content -->
+  <div class="table-card" *ngIf="!loading">
+    <table class="data-table" *ngIf="displayedDeviations.length > 0">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Protocol</th>
+          <th>Site</th>
+          <th>Description</th>
+          <th>Severity</th>
+          <th>Status</th>
+          <th *ngIf="!isInvestigator">{{ isDataManager ? '' : 'Action' }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let d of displayedDeviations; let i = index">
+          <td>{{ i + 1 }}</td>
+          <td>{{ protocolMap[siteProtocolMap[d.siteProtocolID]?.protocolID] || d.siteProtocolID }}</td>
+          <td>{{ siteMap[siteProtocolMap[d.siteProtocolID]?.siteID] || '—' }}</td>
+          <td class="description-cell">{{ d.description }}</td>
+          <td><span class="badge" [ngClass]="severityClass(d.severity)">{{ d.severity }}</span></td>
+          <td>
+            <span class="badge" [ngClass]="statusClass(d.status)">{{ statusLabel[d.status] || d.status }}</span>
+            <span class="badge-escalated" *ngIf="escalatedDevIds.has(+d.deviationID)">Escalated</span>
+          </td>
+          <td *ngIf="!isInvestigator">
+            <button class="btn-review" [class.btn-view]="isDataManager" (click)="openReviewModal(d)">
+              {{ isDataManager ? 'View' : 'Review' }}
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Empty State -->
+    <div class="empty-state" *ngIf="displayedDeviations.length === 0">
+      <div class="empty-icon"><svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+      <h3>No Deviations Found</h3>
+      <p *ngIf="!searchTerm && !isRegulatoryOfficer">No protocol deviations have been reported at your assigned sites yet. Use the "Report Deviation" button to log a new deviation.</p>
+      <p *ngIf="!searchTerm && isRegulatoryOfficer">No protocol deviations have been recorded across any site.</p>
+      <p *ngIf="searchTerm">No deviations match "<strong>{{ searchTerm }}</strong>". Try a different protocol or site name.</p>
+    </div>
+  </div>
+
+  <!-- ══ Review Modal (CTM + Regulatory Officer) ══════════════════════════ -->
+  <div class="modal-overlay" *ngIf="showReviewModal" (click)="closeReviewModal()">
+    <div class="review-box" (click)="$event.stopPropagation()">
+
+      <div class="review-header">
+        <div>
+          <h2 class="review-title">Protocol Deviation</h2>
+          <p class="review-sub">Full details &amp; review actions</p>
+        </div>
+        <button class="modal-close" (click)="closeReviewModal()">&#10005;</button>
+      </div>
+
+      <div class="review-body" *ngIf="reviewDev">
+
+        <div class="info-grid">
+          <div class="info-row">
+            <span class="info-label">Protocol</span>
+            <span class="info-value">{{ protocolName(reviewDev) }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Site</span>
+            <span class="info-value">{{ siteName(reviewDev) }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Severity</span>
+            <span class="badge" [ngClass]="severityClass(reviewDev.severity)">{{ reviewDev.severity }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Status</span>
+            <span class="badge" [ngClass]="statusClass(reviewDev.status)">{{ statusLabel[reviewDev.status] || reviewDev.status }}</span>
+          </div>
+        </div>
+
+        <div class="info-desc">
+          <span class="info-label">Description</span>
+          <p class="desc-text">{{ reviewDev.description }}</p>
+        </div>
+
+        <div class="escalated-notice" *ngIf="escalatedDevIds.has(+reviewDev.deviationID)">
+          ✓ Escalated to Regulatory Officer
+        </div>
+
+        <div class="review-divider" *ngIf="!isDataManager"></div>
+
+        <div class="review-actions" *ngIf="!isDataManager">
+          <div class="status-update-section">
+            <span class="action-label">Update Status</span>
+            <div class="status-row">
+              <select class="review-select" [(ngModel)]="reviewDevStatus">
+                <option value="Reported">Reported</option>
+                <option value="UnderReview">Under Review</option>
+                <option value="Resolved">Resolved</option>
+              </select>
+              <button class="btn-save-status" (click)="saveReviewDevStatus()" [disabled]="reviewDevSaving">
+                {{ reviewDevSaving ? 'Saving…' : 'Save' }}
+              </button>
+            </div>
+            <p class="review-success" *ngIf="reviewDevSuccess">{{ reviewDevSuccess }}</p>
+            <p class="review-error"   *ngIf="reviewDevError">{{ reviewDevError }}</p>
+          </div>
+
+          @if (isCTM && !escalatedDevIds.has(+reviewDev.deviationID) && reviewDev.status !== 'Resolved') {
+            @if (!showEscalateConfirm) {
+              <button class="btn-escalate-full" (click)="showEscalateConfirm = true">
+                ⚠ Escalate to Regulatory Officer
+              </button>
+            } @else {
+              <div class="escalate-confirm">
+                <p class="escalate-confirm-msg">This will notify all Regulatory Officers immediately. Are you sure?</p>
+                <div class="escalate-confirm-btns">
+                  <button class="btn-confirm-cancel" (click)="showEscalateConfirm = false">Cancel</button>
+                  <button class="btn-confirm-yes" (click)="escalateFromReview()">Yes, Escalate</button>
+                </div>
+              </div>
+            }
+          }
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Report Deviation Modal (hidden for Regulatory Officers) -->
+  <div class="modal-overlay" *ngIf="showModal && !isRegulatoryOfficer" (click)="closeModal()">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Report Deviation</h2>
+        <button class="modal-close" (click)="closeModal()">&#10005;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="alert alert-success" *ngIf="success">{{ success }}</div>
+        <div class="alert alert-error" *ngIf="error">{{ error }}</div>
+
+        <form (ngSubmit)="submitDeviation()">
+          <div class="form-group">
+            <label for="siteProtocolID">Site Protocol <span class="required">*</span></label>
+            <select id="siteProtocolID" [(ngModel)]="form.siteProtocolID" name="siteProtocolID"
+              [class.input-err]="formErrors['siteProtocolID']">
+              <option value="">-- Select Site Protocol --</option>
+              <option *ngFor="let sp of modalSiteProtocols" [value]="sp.siteProtocolID">
+                {{ protocolMap[sp.protocolID] || sp.protocolID }} &#64; {{ siteMap[sp.siteID] || sp.siteID }}
+              </option>
+            </select>
+            <span class="err-msg" *ngIf="formErrors['siteProtocolID']">{{ formErrors['siteProtocolID'] }}</span>
+          </div>
+
+          <div class="form-group">
+            <label for="description">Description <span class="required">*</span></label>
+            <textarea id="description" [(ngModel)]="form.description" name="description" rows="4"
+              placeholder="Describe the deviation (min 10 characters)..."
+              [class.input-err]="formErrors['description']"></textarea>
+            <span class="err-msg" *ngIf="formErrors['description']">{{ formErrors['description'] }}</span>
+            <span class="field-hint" *ngIf="!formErrors['description'] && form.description.length > 0">
+              {{ form.description.length }}/1000
+            </span>
+          </div>
+
+          <div class="form-group">
+            <label for="severity">Severity <span class="required">*</span></label>
+            <select id="severity" [(ngModel)]="form.severity" name="severity"
+              [class.input-err]="formErrors['severity']">
+              <option value="">-- Select Severity --</option>
+              <option value="Minor">Minor</option>
+              <option value="Major">Major</option>
+              <option value="Critical">Critical</option>
+            </select>
+            <span class="err-msg" *ngIf="formErrors['severity']">{{ formErrors['severity'] }}</span>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn-cancel" (click)="closeModal()" [disabled]="submitting">Cancel</button>
+            <button type="submit" class="btn-primary" [disabled]="submitting">
+              <span *ngIf="submitting">Submitting...</span>
+              <span *ngIf="!submitting">Submit</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+

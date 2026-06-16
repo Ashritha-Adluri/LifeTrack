@@ -1,0 +1,117 @@
+<main class="adm-dash">
+
+  <!-- ── Header ────────────────────────────────────────────────────────────── -->
+  <div class="dash-header">
+    <div class="dash-header-left">
+      <div class="dash-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </div>
+      <div>
+        <p class="dash-title">Admin console</p>
+        <p class="dash-sub">{{ firstName }} &nbsp;·&nbsp; System administrator &nbsp;·&nbsp; {{ today | date:'MMM d, y' }}</p>
+      </div>
+    </div>
+    <div class="dash-header-right">
+      <button class="hdr-btn" (click)="manageProtocols()">View protocols</button>
+      <button class="hdr-btn" (click)="manageSites()">View sites</button>
+      <button class="hdr-btn" (click)="manageUsers()">View users</button>
+    </div>
+  </div>
+
+  <!-- ── KPI Strip ──────────────────────────────────────────────────────────── -->
+  <div class="kpi-strip">
+    <div class="kpi-card">
+      <p class="kpi-label">Total users</p>
+      <p class="kpi-value">{{ loading ? '—' : users }}</p>
+      <p class="kpi-note kpi-good" *ngIf="!loading && activeUsersInList > 0">{{ activeUsersInList }} active in recent</p>
+    </div>
+    <div class="kpi-card">
+      <p class="kpi-label">Protocols</p>
+      <p class="kpi-value">{{ loading ? '—' : protocols }}</p>
+      <p class="kpi-note kpi-good" *ngIf="!loading">{{ activeProtocols }} active</p>
+    </div>
+    <div class="kpi-card">
+      <p class="kpi-label">Sites</p>
+      <p class="kpi-value">{{ loading ? '—' : sites }}</p>
+      <p class="kpi-note kpi-good" *ngIf="!loading">{{ activeSites }} active</p>
+    </div>
+    <div class="kpi-card">
+      <p class="kpi-label">Assignments</p>
+      <p class="kpi-value">{{ loading ? '—' : assignments }}</p>
+      <p class="kpi-note" *ngIf="!loading">Total site assignments</p>
+    </div>
+  </div>
+
+  <!-- ── Main Body ──────────────────────────────────────────────────────────── -->
+  <div class="dash-body">
+
+    <!-- Left: Users & Roles table -->
+    <div class="dash-panel">
+      <div class="panel-hdr">
+        <span class="panel-title">Users &amp; roles</span>
+        <button class="hdr-btn-sm" (click)="manageUsers()">Manage</button>
+      </div>
+
+      <div *ngIf="loading" class="loading-row">
+        <div class="spinner-sm"></div>
+        <span>Loading users…</span>
+      </div>
+      <div *ngIf="!loading && filteredUsers.length === 0" class="empty-row">
+        No users match your search.
+      </div>
+
+      <table class="adm-table" *ngIf="!loading && filteredUsers.length > 0">
+        <thead>
+          <tr>
+            <th style="width:40%">User</th>
+            <th style="width:28%">Role</th>
+            <th style="width:18%">Phone</th>
+            <th style="width:14%">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let u of filteredUsers">
+            <td>
+              <p class="user-name">{{ u.name ?? '—' }}</p>
+              <p class="user-email">{{ u.email ?? '—' }}</p>
+            </td>
+            <td><span class="status-pill" [ngClass]="roleClass(u.role)">{{ u.role ?? '—' }}</span></td>
+            <td class="muted-cell">{{ u.phone ?? '—' }}</td>
+            <td><span class="status-pill" [ngClass]="u.isActive ? 'badge-green' : 'badge-slate'">{{ u.isActive ? 'Active' : 'Inactive' }}</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Right: Recent Audit Logs -->
+    <div class="dash-panel">
+      <div class="panel-hdr">
+        <span class="panel-title">Recent audit logs</span>
+        <button class="hdr-btn-sm" (click)="manageAuditLogs()">Audit logs</button>
+      </div>
+
+      <div *ngIf="loading" class="loading-row">
+        <div class="spinner-sm"></div>
+        <span>Loading…</span>
+      </div>
+      <div *ngIf="!loading && recentAuditLogs.length === 0" class="empty-row">
+        No audit logs on record.
+      </div>
+
+      <div class="integ-list" *ngIf="!loading && recentAuditLogs.length > 0">
+        <div class="integ-item" *ngFor="let log of recentAuditLogs | slice:0:6">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          <div class="integ-body">
+            <p class="integ-name">{{ log.userName ?? ('User #' + log.userID) }}</p>
+            <p class="integ-meta">{{ log.actionTime | date:'MMM d, y · h:mm a' }}</p>
+          </div>
+          <span class="status-pill" [ngClass]="actionClass(log.action)">{{ log.action }}</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+
+</main>
+

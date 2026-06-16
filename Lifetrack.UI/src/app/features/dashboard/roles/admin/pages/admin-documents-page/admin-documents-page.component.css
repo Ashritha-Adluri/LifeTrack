@@ -1,0 +1,201 @@
+/* ══════════════════════════════════════════════════════════════════════
+   ADMIN — Documents page
+   Page-unique styles only. Global styles.css provides .page-container,
+   .modal-overlay, .modal-box, .btn-primary, .filter-bar, .data-table, etc.
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ── Page Header Titles (admin purple gradient) ───────────────────────── */
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.header-titles {
+  display: flex;
+  flex-direction: column;
+}
+.page-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  background: linear-gradient(135deg, #6d28d9 0%, #8b5cf6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: -0.01em;
+}
+.page-subtitle {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: #64748b;
+}
+
+/* ── Filter Bar additions ─────────────────────────────────────────────── */
+.filter-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.filter-label {
+  font-size: 12px;
+  color: #64748b;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.filter-select {
+  padding: 7px 12px;
+  font-size: 13px;
+  border: 1px solid #e2e8f0;
+  border-radius: 7px;
+  background: #fff;
+  color: #0f172a;
+  cursor: pointer;
+  font-family: inherit;
+}
+.filter-select:focus { outline: none; border-color: #8b5cf6; }
+
+/* ── Empty state with icon ────────────────────────────────────────────── */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 56px 20px;
+  color: #94a3b8;
+}
+.empty-icon {
+  width: 56px;
+  height: 56px;
+  margin-bottom: 12px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #f3f4f6, #e5e7eb);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #94a3b8;
+}
+.empty-state p {
+  margin: 0;
+  font-size: 13px;
+  color: #94a3b8;
+}
+
+/* ── Admin purple primary button override ─────────────────────────────── */
+.btn-primary {
+  background: linear-gradient(135deg, #6d28d9 0%, #8b5cf6 100%);
+  border-color: #6d28d9;
+  box-shadow: 0 2px 6px rgba(124, 58, 237, .25);
+}
+.btn-primary:hover {
+  background: linear-gradient(135deg, #5b21b6 0%, #7c3aed 100%);
+  box-shadow: 0 4px 12px rgba(124, 58, 237, .35);
+  transform: translateY(-1px);
+}
+
+/* ── Alert banners ────────────────────────────────────────────────────── */
+.alert {
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.alert-success {
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #047857;
+}
+.alert-error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+}
+.err-msg {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  color: #dc2626;
+}
+
+/* ── Context block (entity preview inside modal) ──────────────────────── */
+.context-block {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 14px;
+}
+.context-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  font-size: 12px;
+}
+.context-item + .context-item { border-top: 1px solid #f1f5f9; }
+.context-label { color: #64748b; font-weight: 500; }
+.context-value { color: #0f172a; font-weight: 600; }
+
+/* ── Row icon button (e.g. Edit) ──────────────────────────────────────── */
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  background: #f3e8ff;
+  color: #6d28d9;
+  border: 1px solid #e9d5ff;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .15s;
+}
+.btn-icon:hover { background: #e9d5ff; }
+
+/* ── Modal title gradient ─────────────────────────────────────────────── */
+.modal-title {
+  background: linear-gradient(135deg, #6d28d9 0%, #8b5cf6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* ── Forms ────────────────────────────────────────────────────────────── */
+.form-group { margin-bottom: 14px; }
+.form-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #475569;
+}
+.required { color: #dc2626; }
+.form-select {
+  width: 100%;
+  padding: 9px 12px;
+  font-size: 13px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #fff;
+  color: #0f172a;
+  cursor: pointer;
+  font-family: inherit;
+}
+.form-select:focus {
+  outline: none;
+  border-color: #8b5cf6;
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, .12);
+}
+
+/* ── Responsive ───────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .page-title { font-size: 18px; }
+  .header-left { gap: 10px; }
+  .empty-state { padding: 36px 16px; }
+}
